@@ -1,0 +1,1 @@
+{"lang": "ruby", "package": "u741-jekyll-image-pipeline", "commands": {"install": [["bundle", "install"]], "check": [["ruby", "scripts/check.rb"]]}}

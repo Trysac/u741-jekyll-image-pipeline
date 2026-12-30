@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Liquid tag `image` with sizes, WebP and AVIF, a cache, and the processors `mini_magick` and `copy`.
 - Initial project structure from the factory utility template.

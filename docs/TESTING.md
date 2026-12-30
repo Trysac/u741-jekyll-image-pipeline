@@ -1,37 +1,25 @@
 # Testing
 
-## Running
+`ruby scripts/check.rb` runs every check. The specs build real sites with `Jekyll::Site#process` in a temporary folder and
+use no network.
 
-```sh
-bundle exec rspec        # specs, property specs included
-ruby scripts/check.rb    # every gate, as CI and the factory run it
+| Specs | Image program |
+|---|---|
+| `mini_magick_processor_spec.rb`, tag `:conformance` | The real ImageMagick |
+| `mini_magick_processor_spec.rb`, the others | A double of the call to ImageMagick |
+| `image_tag_spec.rb`, `build_spec.rb`, `readme_spec.rb` | A processor double that counts the conversions |
+| `copy_processor_spec.rb` | None: the real copy processor |
+| `image_dimensions_spec.rb`, `settings_spec.rb` | None |
+
+The `:conformance` specs are skipped with a message when ImageMagick is missing. The CI job installs it with
+`ci/conformance-setup.sh`, which takes the version of the Ubuntu image, and then runs them:
+
+```bash
+bundle exec rspec --tag conformance
 ```
 
-## Policy
+They were not run on the Windows computer where the plugin was written, which has no ImageMagick. AVIF and ImageMagick 7
+have no conformance spec.
 
-- Line coverage of `lib/` (measured by SimpleCov) must stay at or above 80 %; the gate fails below
-  it, and `# :nocov:` or `# simplecov:disable` comments in `lib/` fail it too.
-- Specs exercise the public API. They assert every observable effect: returned values, raised
-  errors (`raise_error`) and their messages.
-- Property specs state invariants such as idempotence or round trips over inputs generated with a
-  seeded `Random`, so every run checks the same cases.
-- Each bug fix starts with a failing spec that reproduces it.
-- Specs are deterministic: no network, no wall clock, no dependence on order (RSpec runs them in
-  random order).
-
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property specs, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Tag the example group or example
-  with `:conformance`; the tests gate excludes the tag (`--tag ~conformance`) unless
-  `scripts/check.rb` runs with `FABRICA_CI=1`, while RuboCop always checks it. The CI
-  `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are installed by the
-  optional `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned
-  SHA-256), and specs call `skip` with a clear message when their tool is missing.
-
-## Layout
-
-Specs live in `spec/`, mirroring `lib/` (`spec/trysac/jekyll_image_pipeline/*_spec.rb`), and start with
-`require "spec_helper"`. Fixtures and golden files go in `spec/fixtures/` (read them with
-`File.join(__dir__, "fixtures", ...)` relative to the spec).
+`readme_spec.rb` builds a site with each example of the README. The installation commands are not executed: the spec only
+compares the gem name, the address and the file to require with the gemspec.

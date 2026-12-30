@@ -1,7 +1,7 @@
 # jekyll-image-pipeline
 
-> Jekyll plugin that makes image sizes, writes responsive picture markup and keeps a cache, with lazy loading and fixed dimensions Gem `u741-jekyll-image-pipeline`, module `Trysac::JekyllImagePipeline`, MIT licensed, Ruby >= 4.0,
-> standard library only.
+> Jekyll plugin that makes image sizes, writes responsive picture markup and keeps a cache, with lazy loading and fixed dimensions. Gem `u741-jekyll-image-pipeline`, module `Trysac::JekyllImagePipeline`, MIT licensed, Ruby >= 4.0,
+> needs Jekyll 4.4 and mini_magick; ImageMagick is optional.
 
 ## Docs
 

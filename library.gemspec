@@ -26,4 +26,11 @@ Gem::Specification.new do |spec|
 
   spec.files = Dir["lib/**/*.rb", "CHANGELOG.md", "LICENSE", "README.md"]
   spec.require_paths = ["lib"]
+
+  spec.add_dependency "jekyll", ">=4.4", "<5"
+
+  spec.add_dependency "mini_magick", ">=5.3", "<6"
+
+  # Liquid 4, which Jekyll uses, requires bigdecimal without declaring it; Ruby 3.4 made it a separate gem.
+  spec.add_dependency "bigdecimal", ">=3.1", "<5"
 end

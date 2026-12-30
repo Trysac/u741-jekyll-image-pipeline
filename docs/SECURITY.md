@@ -1,27 +1,13 @@
-# Security notes
+# Security
 
-## Threat model
+- **Paths**: an image must be inside the source folder of the site. `..`, absolute paths and symbolic links that leave it
+  stop the build with `PathTraversalError`.
+- **Commands**: ImageMagick gets a list of arguments, without a shell. The image goes in through standard input with its
+  type fixed from its content, so its name is never an argument.
+- **HTML**: every attribute is escaped.
+- **Metadata**: the sizes made by ImageMagick lose the EXIF data, such as the position of a photo. The `copy` processor
+  keeps the file as it is, with its metadata.
+- **Limits**: images are read whole into memory and there is no limit of pixels. Build only images that you trust, or set
+  limits in the `policy.xml` of ImageMagick.
 
-The gem `u741-jekyll-image-pipeline` is a pure library without I/O. The main risks are:
-
-- **Supply chain**: a compromised gem or CI action. Mitigation: standard library only, every gem
-  pinned by the committed `Gemfile.lock` (frozen installs), bundler-audit (the Ruby Advisory
-  Database) and OSV-Scanner over `Gemfile.lock` in the gates, Dependabot weekly updates, actions
-  pinned by commit SHA, minimal workflow permissions, MFA required to publish
-  (`rubygems_mfa_required`).
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files and RubyGems credentials are never committed.
-- **Insecure code**: code evaluation, command injection, object injection through `Marshal.load`
-  or unsafe YAML, method dispatch chosen by input (`send`), disabled TLS verification.
-  Mitigation: RuboCop's Security and Lint cops and the factory's Semgrep rules
-  (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and raise
-  explicit, documented errors; never deserialize untrusted data with `Marshal`; never build a
-  shell command line from data.
-
-## Publishing
-
-Releases are git tags; publishing on RubyGems needs an account with MFA, whose credentials are
-never stored in the repository.
-
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+Error messages have the path of the image and of the page, not the content of files.
